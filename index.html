@@ -128,7 +128,7 @@
 
   /* ---------- Stat tiles ---------- */
   .stat-grid {
-    display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
     background: var(--border); border: 1px solid var(--border); border-radius: 10px;
     overflow: hidden; margin-bottom: 30px;
   }
@@ -365,6 +365,10 @@
     <div class="stat-tile">
       <div class="stat-value num">0.98</div>
       <div class="stat-label">average confidence across all 100 resolved apps, 2 of them filled in by hand.</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-value num">8<small>/10</small></div>
+      <div class="stat-label"><b class="num">8</b> of 10 manually-checked rows had multi-path auth (OAuth2 <i>and</i> tokens <i>and</i> key-pairs) that the single-label classifier flattened to one value — a schema limitation, not a bug.</div>
     </div>
   </div>
 
@@ -727,6 +731,19 @@
       </tbody>
     </table>
   </div>
+</section>
+
+<section class="section wrap" id="recommendation">
+  <div class="section-head">
+    <p class="eyebrow">06 — Recommendation</p>
+    <h2>What I'd do with this</h2>
+  </div>
+
+  <p class="lede">The easy wins are Developer/Infra and Support/Helpdesk — both land 10/10 on buildable-now, and both clear 90%+ official MCP coverage. Build toolkits here first: zero outreach needed, and the MCP servers already exist to wrap.</p>
+
+  <p class="lede" style="margin-top: 18px;">The outreach list is the 13 gated apps in this dataset, and they cluster in a few predictable places: ad platforms (<b>LinkedIn Ads</b>, <b>Meta Ads</b>, <b>Pinterest</b>), finance-adjacent data (<b>Amazon Selling Partner</b>, <b>Brex</b>, <b>Ramp</b>, <b>PitchBook</b>), SEO/data tooling (<b>Ahrefs</b>, <b>Waterfall.io</b>), AI/research (<b>NotebookLM</b>, <b>Otter AI</b>), plus <b>WhatsApp Business</b> and <b>DealCloud</b>. These need partnership conversations, not engineering — naming them now means BD can start today instead of discovering the gate after a sprint's already been spent.</p>
+
+  <p class="lede" style="margin-top: 18px;">The trap is treating MCP availability as a proxy for buildability — they're not the same thing. Data/SEO/Scraping has the highest official-MCP rate of any category (9/10) but the lowest buildable-now rate (5/10), because the underlying data access is gated even when the protocol wrapper exists. Any prioritization that sorts by "has MCP" will pick the wrong apps first.</p>
 </section>
 
 <footer class="wrap">
