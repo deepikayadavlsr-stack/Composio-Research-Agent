@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Buildability Audit — 100 APIs Assessed for Agent Integration</title>
+<style>
+  :root {
+    --bg: #F1F4F2;
+    --surface: #FFFFFF;
+    --surface-2: #E9EDEA;
+    --ink: #16221F;
+    --ink-2: #4B5854;
+    --ink-3: #7C8985;
+    --accent: #0E6F6A;
+    --accent-fill: #1BAF7A;
+    --accent-tint: rgba(27,175,122,0.12);
+    --border: rgba(22,34,31,0.13);
+    --border-strong: rgba(22,34,31,0.24);
+    --good: #0ca30c;
+    --warning: #c98300;
+    --serious: #d1603a;
+    --critical: #b93030;
+    --good-tint: rgba(12,163,12,0.11);
+    --warning-tint: rgba(201,131,0,0.13);
+    --serious-tint: rgba(209,96,58,0.13);
+    --critical-tint: rgba(185,48,48,0.11);
+    --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+    --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Consolas, 'Roboto Mono', monospace;
+    --shadow-card: 0 1px 2px rgba(22,34,31,0.06), 0 6px 20px rgba(22,34,31,0.05);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0E1614;
+      --surface: #16201D;
+      --surface-2: #1C2825;
+      --ink: #E7ECE9;
+      --ink-2: #B7C4C0;
+      --ink-3: #8FA39D;
+      --accent: #2FC49A;
+      --accent-fill: #199e70;
+      --accent-tint: rgba(47,196,154,0.16);
+      --border: rgba(231,236,233,0.14);
+      --border-strong: rgba(231,236,233,0.26);
+      --good: #35b555;
+      --warning: #e0a63d;
+      --serious: #e0805e;
+      --critical: #e0685a;
+      --good-tint: rgba(53,181,85,0.16);
+      --warning-tint: rgba(224,166,61,0.16);
+      --serious-tint: rgba(224,128,94,0.16);
+      --critical-tint: rgba(224,104,90,0.16);
+      --shadow-card: 0 1px 2px rgba(0,0,0,0.3), 0 6px 20px rgba(0,0,0,0.25);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0E1614; --surface: #16201D; --surface-2: #1C2825;
+    --ink: #E7ECE9; --ink-2: #B7C4C0; --ink-3: #8FA39D;
+    --accent: #2FC49A; --accent-fill: #199e70; --accent-tint: rgba(47,196,154,0.16);
+    --border: rgba(231,236,233,0.14); --border-strong: rgba(231,236,233,0.26);
+    --good: #35b555; --warning: #e0a63d; --serious: #e0805e; --critical: #e0685a;
+    --good-tint: rgba(53,181,85,0.16); --warning-tint: rgba(224,166,61,0.16);
+    --serious-tint: rgba(224,128,94,0.16); --critical-tint: rgba(224,104,90,0.16);
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --bg: #F1F4F2; --surface: #FFFFFF; --surface-2: #E9EDEA;
+    --ink: #16221F; --ink-2: #4B5854; --ink-3: #7C8985;
+    --accent: #0E6F6A; --accent-fill: #1BAF7A; --accent-tint: rgba(27,175,122,0.12);
+    --border: rgba(22,34,31,0.13); --border-strong: rgba(22,34,31,0.24);
+    --good: #0ca30c; --warning: #c98300; --serious: #d1603a; --critical: #b93030;
+    --good-tint: rgba(12,163,12,0.11); --warning-tint: rgba(201,131,0,0.13);
+    --serious-tint: rgba(209,96,58,0.13); --critical-tint: rgba(185,48,48,0.11);
+    color-scheme: light;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink-2);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-tint); color: var(--ink); }
+  a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, th button:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px;
+  }
+  h1, h2, h3 { font-family: var(--font-display); color: var(--ink); font-weight: 600; margin: 0; text-wrap: balance; }
+  p { margin: 0; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  .wrap { max-width: 860px; margin: 0 auto; padding-left: 28px; padding-right: 28px; }
+  .wrap-wide { max-width: 1240px; margin: 0 auto; padding-left: 28px; padding-right: 28px; }
+
+  /* ---------- Masthead ---------- */
+  .masthead { padding: 76px 28px 44px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.11em;
+    text-transform: uppercase; color: var(--ink-3); margin: 0 0 18px;
+  }
+  .eyebrow::before { content: ""; width: 16px; height: 1px; background: var(--ink-3); }
+  h1.title { font-size: clamp(2.1rem, 4.6vw, 3.1rem); line-height: 1.08; letter-spacing: -0.01em; max-width: 16ch; }
+  .dek { margin-top: 20px; font-size: 1.125rem; line-height: 1.6; color: var(--ink-2); max-width: 60ch; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  .meta-chip {
+    font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-2);
+    border: 1px solid var(--border); border-radius: 100px; padding: 6px 14px;
+    background: var(--surface);
+  }
+  .meta-chip b { color: var(--ink); font-weight: 600; }
+
+  /* ---------- Section chrome ---------- */
+  .section { padding: 56px 0; border-top: 1px solid var(--border); }
+  .section:first-of-type { border-top: none; }
+  .section-head { margin-bottom: 32px; }
+  .section-head .eyebrow { margin-bottom: 12px; }
+  .section-head h2 { font-size: clamp(1.45rem, 2.6vw, 1.85rem); max-width: 24ch; }
+  .section-head .sub { margin-top: 10px; font-size: 1rem; color: var(--ink-2); max-width: 64ch; }
+
+  /* ---------- Stat tiles ---------- */
+  .stat-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px;
+    background: var(--border); border: 1px solid var(--border); border-radius: 10px;
+    overflow: hidden; margin-bottom: 30px;
+  }
+  .stat-tile { background: var(--surface); padding: 22px 18px; display: flex; flex-direction: column; gap: 8px; }
+  .stat-value { font-family: var(--font-body); font-size: 2.15rem; font-weight: 700; color: var(--ink); line-height: 1; }
+  .stat-value small { font-size: 1.1rem; font-weight: 600; color: var(--ink-3); }
+  .stat-label { font-size: 0.8125rem; color: var(--ink-2); line-height: 1.4; }
+  .lede { font-size: 1.0625rem; line-height: 1.68; color: var(--ink-2); max-width: 68ch; }
+  .lede strong { color: var(--ink); font-weight: 600; }
+
+  .stat-grid-3 { grid-template-columns: repeat(3, 1fr); }
+
+  @media (max-width: 900px) {
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .stat-grid-3 { grid-template-columns: 1fr; }
+  }
+
+  /* ---------- Category breakdown ---------- */
+  .cat-sub { font-size: 0.9375rem; color: var(--ink-2); max-width: 66ch; margin-bottom: 18px; }
+  .cat-table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+  table.cat-table { border-collapse: collapse; width: 100%; min-width: 720px; }
+  table.cat-table thead th {
+    text-align: left; padding: 10px 16px; font-size: 0.6875rem; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--ink-2); font-family: var(--font-mono);
+    border-bottom: 1px solid var(--border-strong); white-space: nowrap; background: var(--surface-2);
+  }
+  table.cat-table tbody td { padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  table.cat-table tbody tr:last-child td { border-bottom: none; }
+  .cat-name { font-family: var(--font-display); font-weight: 600; color: var(--ink); font-size: 0.9375rem; white-space: nowrap; }
+  .cat-n { display: block; font-family: var(--font-mono); font-size: 0.6875rem; color: var(--ink-3); font-weight: 400; margin-top: 2px; }
+  .cat-build { font-family: var(--font-mono); font-weight: 600; color: var(--ink); font-size: 0.9375rem; white-space: nowrap; }
+  .mini-bar { display: flex; height: 16px; width: 130px; border-radius: 4px; overflow: hidden; background: var(--surface-2); gap: 1px; cursor: default; }
+  .mini-bar i { display: block; height: 100%; min-width: 2px; }
+  .mini-bar i.good { background: var(--good); }
+  .mini-bar i.warning { background: var(--warning); }
+  .mini-bar i.critical { background: var(--critical); }
+  .mini-bar i.accent { background: var(--accent-fill); }
+  .mini-bar i.neutral { background: var(--ink-3); opacity: 0.55; }
+  .mini-bar i.neutral-dashed { background: repeating-linear-gradient(135deg, var(--ink-3) 0 3px, transparent 3px 6px); opacity: 0.7; }
+  .cat-legend { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; font-size: 0.75rem; color: var(--ink-2); }
+  .cat-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .cat-legend i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+
+  /* ---------- Pipeline ---------- */
+  .pipeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 8px 0 40px; }
+  .pipe-step { position: relative; padding: 18px 20px 18px 0; }
+  .pipe-step:not(:last-child)::after {
+    content: "→"; position: absolute; right: -4px; top: 20px; color: var(--ink-3); font-size: 1rem;
+  }
+  .pipe-num { font-family: var(--font-mono); font-size: 0.6875rem; color: var(--accent); letter-spacing: 0.06em; }
+  .pipe-title { font-family: var(--font-display); font-size: 1.05rem; color: var(--ink); margin: 6px 0 6px; font-weight: 600; }
+  .pipe-desc { font-size: 0.875rem; color: var(--ink-2); line-height: 1.5; }
+  @media (max-width: 780px) {
+    .pipeline { grid-template-columns: 1fr; gap: 4px; }
+    .pipe-step { padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .pipe-step:not(:last-child)::after { content: "↓"; right: auto; left: 0; top: auto; bottom: -2px; }
+  }
+
+  h3.sub-head { font-size: 1.15rem; margin: 40px 0 18px; }
+  .human-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+  .human-list li {
+    border: 1px solid var(--border); border-radius: 8px; padding: 14px 18px;
+    background: var(--surface); font-size: 0.95rem; line-height: 1.55;
+  }
+  .human-list b { color: var(--ink); }
+  .human-list .tag {
+    display: inline-block; font-family: var(--font-mono); font-size: 0.6875rem;
+    text-transform: uppercase; letter-spacing: 0.06em; padding: 2px 8px; border-radius: 4px;
+    margin-right: 8px; vertical-align: 1px;
+  }
+  .tag-error { background: var(--critical-tint); color: var(--critical); }
+  .tag-gap { background: var(--warning-tint); color: var(--warning); }
+  .tag-edge { background: var(--accent-tint); color: var(--accent); }
+  .tag-caution { background: var(--serious-tint); color: var(--serious); }
+  .tag-manual { background: var(--accent-tint); color: var(--accent); }
+
+  /* ---------- Verification / compare chart ---------- */
+  .compare { border: 1px solid var(--border); border-radius: 10px; padding: 26px 26px 22px; background: var(--surface); margin: 28px 0 30px; }
+  .compare-row { margin-bottom: 20px; }
+  .compare-row:last-child { margin-bottom: 0; }
+  .compare-label { font-size: 0.8125rem; color: var(--ink-2); margin-bottom: 8px; display: flex; align-items: baseline; gap: 8px; }
+  .compare-label b { color: var(--ink); font-size: 0.875rem; }
+  .bar-track { display: flex; height: 34px; border-radius: 6px; overflow: hidden; background: var(--surface-2); gap: 2px; }
+  .bar-seg {
+    display: flex; align-items: center; justify-content: center; min-width: 2px;
+    font-family: var(--font-mono); font-size: 0.75rem; font-weight: 600; color: #fff;
+    white-space: nowrap; overflow: hidden; cursor: default;
+  }
+  .bar-seg.critical { background: var(--critical); }
+  .bar-seg.good { background: var(--good); }
+  .bar-seg.warning { background: var(--warning); }
+  .bar-seg.neutral { background: var(--ink-3); }
+  .legend { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 18px; }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: 0.8125rem; color: var(--ink-2); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+
+  .quote-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 28px 0; }
+  .quote-card { border: 1px solid var(--border); border-radius: 10px; padding: 20px 22px; background: var(--surface); }
+  .quote-app { font-family: var(--font-display); font-size: 1.05rem; color: var(--ink); font-weight: 600; margin-bottom: 10px; }
+  .quote-text { font-size: 0.875rem; line-height: 1.55; color: var(--ink-2); font-style: italic; border-left: 2px solid var(--border-strong); padding-left: 12px; margin-bottom: 14px; }
+  .verdict-flow { display: flex; align-items: center; gap: 10px; font-size: 0.8125rem; flex-wrap: wrap; }
+  .pill { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 100px; font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 600; }
+  .pill-wrong { background: var(--critical-tint); color: var(--critical); }
+  .pill-right { background: var(--good-tint); color: var(--good); }
+  @media (max-width: 780px) { .quote-pair { grid-template-columns: 1fr; } }
+
+  /* ---------- Table ---------- */
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 18px; }
+  .toolbar input[type="search"], .toolbar select {
+    font-family: var(--font-body); font-size: 0.875rem; color: var(--ink);
+    background: var(--surface); border: 1px solid var(--border); border-radius: 7px;
+    padding: 9px 12px;
+  }
+  .toolbar input[type="search"] { flex: 1 1 220px; min-width: 180px; }
+  .toolbar select { flex: 0 0 auto; }
+  .result-count { font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-3); margin-left: auto; white-space: nowrap; }
+
+  .table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+  table.matrix { border-collapse: collapse; width: 100%; min-width: 1080px; font-size: 0.8438rem; }
+  table.matrix thead th {
+    position: sticky; top: 0; background: var(--surface-2); z-index: 1;
+    text-align: left; padding: 11px 14px; font-size: 0.6875rem; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--ink-2); font-family: var(--font-mono);
+    border-bottom: 1px solid var(--border-strong); white-space: nowrap;
+  }
+  table.matrix thead th button {
+    all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+  }
+  table.matrix thead th button:hover { color: var(--ink); }
+  .sort-arrow { font-size: 0.7em; opacity: 0.5; }
+  .sort-arrow.active { opacity: 1; color: var(--accent); }
+  table.matrix tbody td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  table.matrix tbody tr:nth-child(even) { background: color-mix(in srgb, var(--surface-2) 35%, transparent); }
+  table.matrix tbody tr:hover { background: var(--accent-tint); }
+  table.matrix tbody tr.err-row { background: var(--critical-tint) !important; }
+  table.matrix tbody tr.manual-row { background: var(--accent-tint) !important; }
+  .app-name { font-weight: 600; color: var(--ink); }
+  .docs-url { font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-3); display: block; margin-top: 1px; }
+  .manual-badge {
+    display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-mono);
+    font-size: 0.625rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent);
+    margin-top: 3px; cursor: default;
+  }
+  .manual-badge::before { content: "↳"; }
+  .chip { display: inline-block; padding: 3px 9px; border-radius: 100px; font-size: 0.75rem; white-space: nowrap; font-family: var(--font-mono); }
+  .chip-oauth2, .chip-good { background: var(--good-tint); color: var(--good); }
+  .chip-apikey, .chip-bearertoken { background: var(--accent-tint); color: var(--accent); }
+  .chip-basicauth, .chip-unknown, .chip-no, .chip-mentionedunclear { background: var(--surface-2); color: var(--ink-3); }
+  .chip-selfserve { background: var(--good-tint); color: var(--good); }
+  .chip-gated { background: var(--critical-tint); color: var(--critical); }
+  .chip-mixedtiered { background: var(--warning-tint); color: var(--warning); }
+  .chip-yesofficial { background: var(--good-tint); color: var(--good); }
+  .chip-communitythirdpartyonlynoofficialserver { background: var(--warning-tint); color: var(--warning); }
+  .chip-hit { background: var(--good-tint); color: var(--good); font-weight: 600; }
+  .chip-partial { background: var(--warning-tint); color: var(--warning); font-weight: 600; }
+  .chip-miss { background: var(--critical-tint); color: var(--critical); font-weight: 600; }
+
+  /* ---------- Spot-check table ---------- */
+  table.spotcheck-table { border-collapse: collapse; width: 100%; min-width: 920px; font-size: 0.875rem; }
+  table.spotcheck-table thead th {
+    text-align: left; padding: 10px 14px; font-size: 0.6875rem; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--ink-2); font-family: var(--font-mono);
+    border-bottom: 1px solid var(--border-strong); background: var(--surface-2); white-space: nowrap;
+  }
+  table.spotcheck-table tbody td { padding: 13px 14px; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.5; color: var(--ink-2); }
+  table.spotcheck-table tbody tr:last-child td { border-bottom: none; }
+  table.spotcheck-table tbody tr:nth-child(even) { background: color-mix(in srgb, var(--surface-2) 35%, transparent); }
+  table.spotcheck-table .app-name { font-weight: 600; color: var(--ink); white-space: nowrap; }
+  .verdict-cell { font-size: 0.8125rem; }
+  .verdict-now { color: var(--good); }
+  .verdict-friction { color: var(--serious); }
+  .verdict-unclear { color: var(--ink-3); }
+  .verdict-error { color: var(--critical); font-style: italic; }
+  .conf-cell { display: flex; align-items: center; gap: 8px; }
+  .conf-num { font-family: var(--font-mono); font-size: 0.8125rem; width: 2.4em; }
+  .conf-meter { width: 46px; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; flex: none; }
+  .conf-meter i { display: block; height: 100%; background: var(--accent-fill); }
+  .src-link {
+    display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px;
+    border-radius: 6px; border: 1px solid var(--border); color: var(--ink-2); text-decoration: none; font-size: 0.8rem;
+  }
+  .src-link:hover { border-color: var(--accent); color: var(--accent); }
+  .no-src { color: var(--ink-3); font-size: 0.75rem; }
+  .empty-state { padding: 40px; text-align: center; color: var(--ink-3); font-size: 0.9rem; }
+
+  /* ---------- Footer ---------- */
+  footer.wrap { padding: 40px 28px 70px; border-top: 1px solid var(--border); margin-top: 20px; }
+  footer .foot-row { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 0.8125rem; color: var(--ink-3); font-family: var(--font-mono); }
+  footer p { margin-top: 14px; font-size: 0.8125rem; color: var(--ink-3); max-width: 60ch; line-height: 1.5; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .fade-in { animation: fadeIn 0.5s ease both; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead wrap fade-in">
+  <p class="eyebrow">Composio Research Agent · Buildability Audit</p>
+  <h1 class="title">Can we build it? A 100&#8209;app answer.</h1>
+  <p class="dek">An autonomous research agent read the live developer documentation for 100 SaaS and dev-tool APIs, then scored each one on auth model, access gate, API shape, and MCP availability — with a confidence score attached to every verdict, so you know which rows to trust and which to double-check.</p>
+  <div class="meta-row">
+    <span class="meta-chip"><b>__N_RESOLVED__</b>/__N_TOTAL__ apps resolved</span>
+    <span class="meta-chip"><b>__N_OK__</b> by agent · <b>__N_MANUAL__</b> by hand</span>
+    <span class="meta-chip">avg. confidence <b class="num">__AVG_CONF__</b></span>
+    <span class="meta-chip">generated __GENERATED_DATE__</span>
+  </div>
+</header>
+
+<section class="section wrap" id="patterns">
+  <div class="section-head">
+    <p class="eyebrow">01 — Headline Patterns</p>
+    <h2>What the data says, before you read a single row</h2>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-tile">
+      <div class="stat-value num">__BUILDABLE_NOW_PCT__<small>%</small></div>
+      <div class="stat-label"><b class="num">__BUILDABLE_NOW__</b> apps are buildable now — self-serve access plus a documented auth flow, no one to wait on.</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-value num">__MCP_OFFICIAL_PCT__<small>%</small></div>
+      <div class="stat-label"><b class="num">__MCP_OFFICIAL__</b> ship an official MCP server — ready for agent-native integration today.</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-value num">__GATED_PCT__<small>%</small></div>
+      <div class="stat-label"><b class="num">__GATED__</b> are gated — partner approval or a sales call before any code gets written.</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-value num">__OAUTH2_PCT__<small>%</small></div>
+      <div class="stat-label"><b class="num">__OAUTH2__</b> authenticate over OAuth2 — the default to design for first.</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-value num">__AVG_CONF__</div>
+      <div class="stat-label">average confidence across all __N_RESOLVED__ resolved apps, __N_MANUAL__ of them filled in by hand.</div>
+    </div>
+  </div>
+
+  <p class="lede">The shape of it: most of this list is buildable with nothing more than a signup form and an OAuth flow, and MCP has already reached a clear majority of surveyed platforms — not only the obvious CRM and dev-tool names, but time-tracking, ads, and fintech APIs too. But the aggregate hides where the friction actually lives — <strong>that only shows up once you cut the data by the assignment's own 10 categories</strong>, below.</p>
+
+  <h3 class="sub-head">By category</h3>
+  <p class="cat-sub">Each category is exactly 10 apps, per the assignment. Bars are proportional within each row; hover a bar for exact counts.</p>
+  <div class="cat-table-scroll">
+    <table class="cat-table">
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th>Auth mix</th>
+          <th>Access (self-serve → gated)</th>
+          <th>MCP availability</th>
+          <th>Buildable now</th>
+        </tr>
+      </thead>
+      <tbody>
+        __CATEGORY_TABLE_ROWS__
+      </tbody>
+    </table>
+  </div>
+  <div class="cat-legend">
+    <span><i style="background:var(--good)"></i>OAuth2 / self-serve / official MCP</span>
+    <span><i style="background:var(--accent-fill)"></i>API key / bearer token</span>
+    <span><i style="background:var(--warning)"></i>mixed / tiered / community MCP</span>
+    <span><i style="background:var(--critical)"></i>gated</span>
+    <span><i style="background:var(--ink-3); opacity:.55"></i>none / unclear</span>
+    <span><i style="background:repeating-linear-gradient(135deg,var(--ink-3) 0 2px,transparent 2px 4px)"></i>search failed</span>
+  </div>
+
+  <p class="lede" style="margin-top: 26px;"><strong>Developer/Infra platforms and Support/Helpdesk are the easiest categories, full stop</strong> — 10/10 self-serve in both, and both clear 90%+ on official MCP coverage. <strong>Data/SEO/Scraping is the strange one</strong>: it has the single highest MCP adoption rate of any category (9/10 ship an official server) but the lowest buildable-now rate, because access to the underlying data is more often gated or fragmented across auth methods than the MCP story alone would suggest — MCP availability and ease of access are not the same thing. Marketing/Ads/Email/Social is the other laggard, dragged down by the three ad platforms' partner-review requirements.</p>
+</section>
+
+<section class="section" id="matrix">
+  <div class="section-head wrap">
+    <p class="eyebrow">02 — The Matrix</p>
+    <h2>All 100 apps, one row each</h2>
+    <p class="sub">Search, filter, or click a column header to sort. Every row links to the source page the agent's verdict was drawn from.</p>
+  </div>
+
+  <div class="wrap-wide">
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="Search app name…" aria-label="Search app name" />
+      <select id="f-category" aria-label="Filter by category">
+        <option value="">All categories</option>
+        __CATEGORY_OPTIONS__
+      </select>
+      <select id="f-verdict" aria-label="Filter by buildability">
+        <option value="">All verdicts</option>
+        <option value="Buildable now">Buildable now</option>
+        <option value="Buildable with friction">Buildable with friction</option>
+        <option value="Buildable, but access model unclear">Access model unclear</option>
+        <option value="__manual__">Human-resolved</option>
+        <option value="Search failed">Search failed</option>
+      </select>
+      <select id="f-mcp" aria-label="Filter by MCP status">
+        <option value="">Any MCP status</option>
+        <option value="Yes (official)">Official MCP</option>
+        <option value="Community/third-party only (no official server)">Community/3rd-party only</option>
+        <option value="No">No MCP</option>
+      </select>
+      <span class="result-count" id="result-count"></span>
+    </div>
+
+    <div class="table-scroll">
+      <table class="matrix" id="matrix-table">
+        <thead>
+          <tr>
+            <th><button data-key="name">App <span class="sort-arrow">↕</span></button></th>
+            <th><button data-key="category">Category <span class="sort-arrow">↕</span></button></th>
+            <th><button data-key="auth">Auth <span class="sort-arrow">↕</span></button></th>
+            <th><button data-key="access">Access <span class="sort-arrow">↕</span></button></th>
+            <th><button data-key="surface">API Surface <span class="sort-arrow">↕</span></button></th>
+            <th><button data-key="mcp">MCP <span class="sort-arrow">↕</span></button></th>
+            <th><button data-key="verdict">Buildability <span class="sort-arrow">↕</span></button></th>
+            <th><button data-key="conf">Confidence <span class="sort-arrow">↕</span></button></th>
+            <th>Source</th>
+          </tr>
+        </thead>
+        <tbody id="matrix-body"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap" id="agent">
+  <div class="section-head">
+    <p class="eyebrow">03 — The Agent</p>
+    <h2>What it is, and where a human took over</h2>
+  </div>
+
+  <div class="pipeline">
+    <div class="pipe-step">
+      <p class="pipe-num">01 · QUERY</p>
+      <p class="pipe-title">One question per app</p>
+      <p class="pipe-desc">A single targeted query — category, auth, access, API shape, MCP — sent to Composio's <code>COMPOSIO_SEARCH_WEB</code> tool.</p>
+    </div>
+    <div class="pipe-step">
+      <p class="pipe-num">02 · SEARCH</p>
+      <p class="pipe-title">Exa answers with citations</p>
+      <p class="pipe-desc">No auth required. Returns a synthesized answer plus the source pages it drew from — never a bare guess.</p>
+    </div>
+    <div class="pipe-step">
+      <p class="pipe-num">03 · CLASSIFY</p>
+      <p class="pipe-title">Sentence-level heuristics</p>
+      <p class="pipe-desc">A negation-aware keyword classifier reads the answer sentence by sentence to fill each field — no LLM in this step, just pattern-matching.</p>
+    </div>
+    <div class="pipe-step">
+      <p class="pipe-num">04 · SCORE</p>
+      <p class="pipe-title">Confidence + checkpoint</p>
+      <p class="pipe-desc">Every verdict gets a confidence score, and results are saved to disk every 5 apps so a crash never loses more than that.</p>
+    </div>
+  </div>
+
+  <h3 class="sub-head">Where a human was needed</h3>
+  <ul class="human-list">
+    <li><span class="tag tag-manual">Resolved manually</span><b>WhatsApp Business and Meta Ads</b> — both Meta/Facebook developer-doc domains, both returned <span class="num">HTTP 501</span> ("unable to generate a response") on every retry. Rather than guess, those two rows were filled in by hand from Meta's current developer docs; they're flagged "Human-resolved" in the Matrix, and Section 05 spot-checks the agent's other rows the same way.</li>
+    <li><span class="tag tag-gap">By design</span><b>Category isn't inferred at all</b> — it's mapped directly from the assignment's own 10-category, 10-apps-each structure (see <code>apps_data.py</code>), not extracted from search results. That removed the single biggest source of classifier error in an earlier pass, but it also means the confidence score below only measures how cleanly auth, access, API surface, and MCP status were extracted — not whether "CRM and Sales" is the right lens for every app in it.</li>
+    <li><span class="tag tag-edge">Structural outliers</span>Confidence is uniformly high now, but a few apps are worth a manual look regardless of score: <b>Telegram</b> runs three separate APIs, none REST or GraphQL; <b>Google Ads</b> is gRPC-first with a two-tier access story; <b>Sherlock</b> and <b>Mermaid CLI</b> are local tools, not hosted APIs at all; <b>Squarespace</b>'s answer never stated its API shape. None of these are classifier bugs — they're apps that don't fit the question cleanly.</li>
+    <li><span class="tag tag-caution">Verify before scoping</span>Anything tagged <b>Gated</b> or carrying an <b>MCP</b> claim should be checked against current docs before it drives a real scoping decision — vendor MCP rollouts are moving weekly (DealCloud's was, at the time of writing, still described in its own docs as a "client preview").</li>
+  </ul>
+</section>
+
+<section class="section wrap" id="verification">
+  <div class="section-head">
+    <p class="eyebrow">04 — The Verification Story</p>
+    <h2>How we caught the agent lying to us — twice</h2>
+  </div>
+
+  <p class="lede" style="margin-bottom: 18px;">The first full run finished clean: 98 of 100 apps researched, only two errors. Then a sanity check on the summary numbers surfaced something absurd — <strong class="num">__MCP_BEFORE_POSITIVE__ of __N_OK__ apps (__MCP_BEFORE_PCT__%)</strong> came back "has an MCP server." Reading the raw search answers showed why: the first classifier matched the words "MCP" and "official" anywhere nearby in the text, blind to negation. "No official MCP server exists" and "an official MCP server exists" scored identically.</p>
+
+  <div class="compare">
+    <div class="compare-row">
+      <div class="compare-label"><b>Before</b> — naive keyword match, no negation awareness</div>
+      <div class="bar-track">
+        <div class="bar-seg critical" style="width: __W_BEFORE__%" title="__MCP_BEFORE_POSITIVE__ of __N_OK__ apps flagged MCP-positive — implausible on its face">MCP-positive — __MCP_BEFORE_POSITIVE__/__N_OK__ (__MCP_BEFORE_PCT__%)</div>
+        <div class="bar-seg neutral" style="width: __W_BEFORE_REST__%"></div>
+      </div>
+    </div>
+    <div class="compare-row">
+      <div class="compare-label"><b>After</b> — sentence-level, negation-aware classifier, rerun live end-to-end</div>
+      <div class="bar-track">
+        <div class="bar-seg good" style="width: __W_OFFICIAL__%" title="__MCP_OFFICIAL__ apps confirmed with an official MCP server">Official — __MCP_OFFICIAL__ (__MCP_OFFICIAL_PCT__%)</div>
+        <div class="bar-seg warning" style="width: __W_COMMUNITY__%" title="__MCP_COMMUNITY__ apps have only a community or third-party MCP server">Community — __MCP_COMMUNITY__ (__MCP_COMMUNITY_PCT__%)</div>
+        <div class="bar-seg neutral" style="width: __W_NONE__%" title="__MCP_NONE__ apps have no MCP server of any kind">None — __MCP_NONE__ (__MCP_NONE_PCT__%)</div>
+        <div class="bar-seg neutral" style="width: __W_UNCLEAR__%; opacity: 0.5;" title="1 app — answer mentioned MCP without a clear verdict"></div>
+      </div>
+    </div>
+    <div class="legend">
+      <span class="legend-item"><span class="legend-dot" style="background: var(--critical)"></span>Flagged positive (buggy pass)</span>
+      <span class="legend-item"><span class="legend-dot" style="background: var(--good)"></span>Official server confirmed</span>
+      <span class="legend-item"><span class="legend-dot" style="background: var(--warning)"></span>Community / third-party only</span>
+      <span class="legend-item"><span class="legend-dot" style="background: var(--ink-3)"></span>None found / unclear</span>
+    </div>
+  </div>
+
+  <div class="quote-pair">
+    <div class="quote-card">
+      <p class="quote-app">Mermaid CLI</p>
+      <p class="quote-text">"…While there is no official Mermaid&#8209;maintained MCP server, a community&#8209;developed MCP server exists that utilizes the official Mermaid CLI to generate images…"</p>
+      <div class="verdict-flow">
+        <span class="pill pill-wrong">before: MCP = Yes</span>
+        <span>→</span>
+        <span class="pill pill-right">after: Community/3rd&#8209;party only</span>
+      </div>
+    </div>
+    <div class="quote-card">
+      <p class="quote-app">Discord</p>
+      <p class="quote-text">"…While Discord does not provide an official MCP server, community&#8209;developed implementations exist to bridge Discord functionality into the Model Context Protocol…"</p>
+      <div class="verdict-flow">
+        <span class="pill pill-wrong">before: MCP = Yes</span>
+        <span>→</span>
+        <span class="pill pill-right">after: Community/3rd&#8209;party only</span>
+      </div>
+    </div>
+  </div>
+
+  <p class="lede">Fixing the first bug meant rewriting detection to work sentence-by-sentence with an explicit negation check, and adding a third state — <b>community/third-party only</b> — for the very common case where a vendor has no official server but the ecosystem has filled the gap anyway. That fix itself then exposed a second, subtler bug during this same review: the negation check only recognized fixed phrases like "no official," so it missed natural phrasing like "Discord <i>does not provide</i> an official MCP server" and undercounted community alternatives phrased as "open-source" rather than "community-built." Both were caught the same way — by reading the actual source sentences behind a suspicious-looking number, not by trusting the aggregate. The classifier was rewritten a second time to scan a window around every occurrence of the word "official" for nearby negation, rather than matching a fixed list of phrases, and the entire 100-app batch was rerun live against Composio to confirm the fix end-to-end rather than trusting a patched replay.</p>
+</section>
+
+<section class="section wrap" id="spotcheck">
+  <div class="section-head">
+    <p class="eyebrow">05 — Manual Spot-Check</p>
+    <h2>Ten apps, checked by hand against the real docs</h2>
+    <p class="sub">Section 04 caught a bug through code review. This is the other kind of check: pulling up the current documentation for a sample of apps and comparing it, line by line, against what the agent reported — done manually, independent of the pipeline.</p>
+  </div>
+
+  <div class="stat-grid stat-grid-3">
+    <div class="stat-tile">
+      <div class="stat-value num" style="color: var(--good);">1</div>
+      <div class="stat-label"><b>HIT</b> — agent output matched the docs, no meaningful correction needed.</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-value num" style="color: var(--warning);">8</div>
+      <div class="stat-label"><b>PARTIAL</b> — directionally right, but auth or API surface needed correcting.</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-value num" style="color: var(--critical);">1</div>
+      <div class="stat-label"><b>MISS</b> — the agent's verdict was wrong, not just incomplete.</div>
+    </div>
+  </div>
+
+  <p class="lede">The agent's dominant failure mode is not being wrong, it is being reductive — real auth is usually multi-path (OAuth2 <i>and</i> tokens <i>and</i> key-pair) and the single-label classifier flattens it down to one value. The one outright <b>MISS</b> was Snowflake, where the agent reported no MCP server when an official, Snowflake-managed one exists.</p>
+
+  <p class="lede" style="margin-top: 14px;"><strong>8 of these 10 rows needed a correction to auth method or API surface.</strong> Read the Auth column everywhere in this report as the <i>primary</i> auth method the docs lead with, not the complete list of everything the API accepts.</p>
+
+  <div class="table-scroll" style="margin-top: 26px;">
+    <table class="spotcheck-table">
+      <thead>
+        <tr>
+          <th>App</th>
+          <th>Agent output</th>
+          <th>Manual check</th>
+          <th>Result</th>
+          <th>Correction / note</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="app-name">Stripe</td>
+          <td>API Key, Self-serve, REST, Official MCP</td>
+          <td>API Key, Self-serve, REST API, Official MCP</td>
+          <td><span class="chip chip-hit">HIT</span></td>
+          <td>No major correction needed</td>
+        </tr>
+        <tr>
+          <td class="app-name">Notion</td>
+          <td>OAuth2, Self-serve, REST, Official MCP</td>
+          <td>OAuth2 + internal integration token, Self-serve, REST API, Official MCP</td>
+          <td><span class="chip chip-partial">PARTIAL</span></td>
+          <td>Auth expanded from OAuth2 to OAuth2 + internal token</td>
+        </tr>
+        <tr>
+          <td class="app-name">Linear</td>
+          <td>OAuth2, Self-serve, GraphQL, Official MCP</td>
+          <td>OAuth2 + personal API keys, Self-serve, GraphQL API, Official MCP</td>
+          <td><span class="chip chip-partial">PARTIAL</span></td>
+          <td>Auth expanded from OAuth2 to OAuth2 + personal API keys</td>
+        </tr>
+        <tr>
+          <td class="app-name">Plaid</td>
+          <td>OAuth2, Self-serve, REST unspecified, Official MCP</td>
+          <td>client_id + secret + access_token; OAuth for MCP, self-serve sandbox with production caveats, REST broad, Official MCP</td>
+          <td><span class="chip chip-partial">PARTIAL</span></td>
+          <td>Auth and API surface were oversimplified</td>
+        </tr>
+        <tr>
+          <td class="app-name">Firecrawl</td>
+          <td>OAuth2, Self-serve, REST unspecified, Official MCP</td>
+          <td>Bearer API key, Self-serve, REST API for scrape/search/extract/crawl, Official MCP</td>
+          <td><span class="chip chip-partial">PARTIAL</span></td>
+          <td>Auth corrected from OAuth2 to Bearer API key</td>
+        </tr>
+        <tr>
+          <td class="app-name">Gorgias</td>
+          <td>OAuth2, Self-serve, REST unspecified, Official MCP</td>
+          <td>Basic Auth with email + API key, account/admin access needed, REST API, Official MCP beta</td>
+          <td><span class="chip chip-partial">PARTIAL</span></td>
+          <td>Auth corrected from OAuth2 to Basic Auth + API key</td>
+        </tr>
+        <tr>
+          <td class="app-name">Snowflake</td>
+          <td>Bearer Token, Self-serve, REST unspecified, MCP: No</td>
+          <td>OAuth + key-pair auth + PAT + workload identity, Snowflake account/admin setup, REST/SQL/Cortex APIs, Official Snowflake-managed MCP</td>
+          <td><span class="chip chip-miss">MISS</span></td>
+          <td>MCP was wrong; auth and API surface were incomplete</td>
+        </tr>
+        <tr>
+          <td class="app-name">Brex</td>
+          <td>API Key, Gated, REST unspecified, Official MCP</td>
+          <td>User/API token + OAuth for partner/MCP flows, gated/account-required, REST broad, Official MCP</td>
+          <td><span class="chip chip-partial">PARTIAL</span></td>
+          <td>Auth and API surface expanded</td>
+        </tr>
+        <tr>
+          <td class="app-name">Otter AI</td>
+          <td>OAuth2, Gated, REST unspecified, Official MCP</td>
+          <td>OAuth for MCP, gated/enterprise or support-assisted access, Enterprise Public API + MCP tools, Official MCP</td>
+          <td><span class="chip chip-partial">PARTIAL</span></td>
+          <td>API surface clarified</td>
+        </tr>
+        <tr>
+          <td class="app-name">Gumroad</td>
+          <td>OAuth2, Self-serve, REST unspecified, Community/third-party MCP</td>
+          <td>OAuth-style app access tokens + manually generated access tokens, Self-serve, REST creator commerce API, no official MCP found / community only</td>
+          <td><span class="chip chip-partial">PARTIAL</span></td>
+          <td>Auth and API surface clarified</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer class="wrap">
+  <div class="foot-row">
+    <span>Data: results.json</span>
+    <span>Agent: research_agent.py</span>
+    <span>Search: Composio COMPOSIO_SEARCH_WEB (Exa-backed, no-auth)</span>
+    <span>Generated __GENERATED_DATE__</span>
+  </div>
+  <p>Confidence scores measure how cleanly the classifier could extract a field from the search answer — they are a signal for where to double-check, not a guarantee of correctness. Treat every "Gated" and "MCP" verdict as current-as-of-search-date, not evergreen.</p>
+</footer>
+
+<script>
+const DATA = __ROWS_JSON__;
+const tbody = document.getElementById('matrix-body');
+const qInput = document.getElementById('q');
+const fCategory = document.getElementById('f-category');
+const fVerdict = document.getElementById('f-verdict');
+const fMcp = document.getElementById('f-mcp');
+const resultCount = document.getElementById('result-count');
+
+let sortKey = null;
+let sortDir = 1;
+
+function slugify(value) {
+  return (value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+function chipClass(value) {
+  return 'chip chip-' + slugify(value);
+}
+function verdictClass(v) {
+  if (!v) return '';
+  if (v.startsWith('Buildable now')) return 'verdict-now';
+  if (v.startsWith('Buildable with friction') || v.startsWith('Gated')) return 'verdict-friction';
+  if (v === 'Search failed') return 'verdict-error';
+  return 'verdict-unclear';
+}
+function esc(s) {
+  return (s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function render() {
+  const q = qInput.value.trim().toLowerCase();
+  const cat = fCategory.value;
+  const verdict = fVerdict.value;
+  const mcp = fMcp.value;
+
+  let rows = DATA.filter(r => {
+    if (q && !r.name.toLowerCase().includes(q)) return false;
+    if (cat && r.category !== cat) return false;
+    if (verdict) {
+      if (verdict === 'Search failed') { if (r.status !== 'error') return false; }
+      else if (verdict === '__manual__') { if (r.status !== 'manual') return false; }
+      else if (!r.verdict.startsWith(verdict)) return false;
+    }
+    if (mcp && r.mcp !== mcp) return false;
+    return true;
+  });
+
+  if (sortKey) {
+    rows = rows.slice().sort((a, b) => {
+      let av = a[sortKey], bv = b[sortKey];
+      if (sortKey === 'conf') { av = +av; bv = +bv; }
+      else { av = (av || '').toString().toLowerCase(); bv = (bv || '').toString().toLowerCase(); }
+      if (av < bv) return -1 * sortDir;
+      if (av > bv) return 1 * sortDir;
+      return 0;
+    });
+  }
+
+  resultCount.textContent = rows.length + ' / ' + DATA.length + ' apps';
+
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="9" class="empty-state">No apps match those filters.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = rows.map(r => {
+    if (r.status === 'error') {
+      return `<tr class="err-row">
+        <td><span class="app-name">${esc(r.name)}</span><span class="docs-url">${esc(r.docs)}</span></td>
+        <td>${esc(r.category)}</td>
+        <td colspan="4" class="verdict-cell verdict-error">${esc(r.error)}</td>
+        <td class="verdict-cell verdict-error">Search failed</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>`;
+    }
+    const confPct = Math.round(r.conf * 100);
+    const src = r.src
+      ? `<a class="src-link" href="${esc(r.src)}" target="_blank" rel="noopener" title="${esc(r.src)}">↗</a>`
+      : '<span class="no-src">—</span>';
+    const isManual = r.status === 'manual';
+    const rowClass = isManual ? ' class="manual-row"' : '';
+    const badge = isManual
+      ? `<span class="manual-badge" title="${esc(r.note)}">human-resolved</span>`
+      : '';
+    return `<tr${rowClass}>
+      <td><span class="app-name">${esc(r.name)}</span><span class="docs-url">${esc(r.docs)}</span>${badge}</td>
+      <td>${esc(r.category)}</td>
+      <td><span class="${chipClass(r.auth)}">${esc(r.auth)}</span></td>
+      <td><span class="${chipClass(r.access)}">${esc(r.access)}</span></td>
+      <td>${esc(r.surface)}</td>
+      <td><span class="${chipClass(r.mcp)}">${esc(r.mcp)}</span></td>
+      <td class="verdict-cell ${verdictClass(r.verdict)}">${esc(r.verdict)}</td>
+      <td><div class="conf-cell"><span class="conf-num num">${r.conf.toFixed(2)}</span><span class="conf-meter"><i style="width:${confPct}%"></i></span></div></td>
+      <td>${src}</td>
+    </tr>`;
+  }).join('');
+}
+
+document.querySelectorAll('th button[data-key]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const key = btn.dataset.key;
+    if (sortKey === key) { sortDir *= -1; } else { sortKey = key; sortDir = 1; }
+    document.querySelectorAll('.sort-arrow').forEach(a => { a.classList.remove('active'); a.textContent = '↕'; });
+    const arrow = btn.querySelector('.sort-arrow');
+    arrow.classList.add('active');
+    arrow.textContent = sortDir === 1 ? '↑' : '↓';
+    render();
+  });
+});
+
+[qInput, fCategory, fVerdict, fMcp].forEach(el => el.addEventListener('input', render));
+render();
+</script>
+
+</body>
+</html>

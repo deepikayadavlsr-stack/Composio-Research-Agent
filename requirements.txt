@@ -1,0 +1,3 @@
+composio
+requests
+python-dotenv
